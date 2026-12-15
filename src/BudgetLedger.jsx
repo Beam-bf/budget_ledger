@@ -98,7 +98,7 @@ export default function BudgetLedger() {
 
   function addTransaction() {
     const amt = parseFloat(draft.amount);
-    if (!draft.desc.trim() || isNaN(amt) || amt <= 0) return;
+    if (!draft.date || !draft.desc.trim() || !Number.isFinite(amt) || amt <= 0) return;
     setTransactions((prev) => [
       ...prev,
       { id: nextId.current++, date: draft.date, desc: draft.desc.trim(), category: draft.category, type: draft.type, amount: amt },
@@ -122,7 +122,8 @@ export default function BudgetLedger() {
         .font-display { font-family: 'Fraunces', serif; font-optical-sizing: auto; }
         .font-mono-num { font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }
         .font-sans { font-family: 'Inter', sans-serif; }
-        .ledger-row:hover .del-btn { opacity: 1; }
+        .ledger-row:hover .del-btn, .del-btn:focus-visible { opacity: 1; }
+        @media (hover: none) { .ledger-row .del-btn { opacity: 1; } }
         .stamp {
           transition: transform 0.42s cubic-bezier(.34,1.7,.4,1), box-shadow 0.42s ease;
         }
@@ -151,7 +152,7 @@ export default function BudgetLedger() {
             </h1>
           </div>
           <div className="text-sm font-mono-num" style={{ color: slate }}>
-            July 2026 · Entry {withBalance.length}
+            {withBalance.length} {withBalance.length === 1 ? "entry" : "entries"}
           </div>
         </div>
         <div className="h-px mt-6" style={{ background: paperLine }} />
@@ -190,6 +191,7 @@ export default function BudgetLedger() {
             <div className="grid grid-cols-1 sm:grid-cols-6 gap-2">
               <input
                 type="date"
+                aria-label="Entry date"
                 value={draft.date}
                 onChange={(e) => setDraft((d) => ({ ...d, date: e.target.value }))}
                 className="ruled-input sm:col-span-1 px-2 py-2 text-sm bg-transparent"
@@ -198,12 +200,14 @@ export default function BudgetLedger() {
               <input
                 type="text"
                 placeholder="Description"
+                aria-label="Description"
                 value={draft.desc}
                 onChange={(e) => setDraft((d) => ({ ...d, desc: e.target.value }))}
                 className="ruled-input sm:col-span-2 px-2 py-2 text-sm bg-transparent"
                 style={{ border: `1px solid ${paperLine}`, color: ink }}
               />
               <select
+                aria-label="Category"
                 value={draft.category}
                 onChange={(e) => setDraft((d) => ({ ...d, category: e.target.value }))}
                 className="ruled-input sm:col-span-1 px-2 py-2 text-sm bg-transparent"
@@ -214,6 +218,7 @@ export default function BudgetLedger() {
                 ))}
               </select>
               <select
+                aria-label="Entry type"
                 value={draft.type}
                 onChange={(e) => setDraft((d) => ({ ...d, type: e.target.value }))}
                 className="ruled-input sm:col-span-1 px-2 py-2 text-sm bg-transparent"
@@ -225,6 +230,7 @@ export default function BudgetLedger() {
               <input
                 type="number"
                 placeholder="Amount"
+                aria-label="Amount"
                 value={draft.amount}
                 onChange={(e) => setDraft((d) => ({ ...d, amount: e.target.value }))}
                 className="ruled-input sm:col-span-1 px-2 py-2 text-sm font-mono-num bg-transparent"
